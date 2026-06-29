@@ -31,6 +31,36 @@
             border-radius: 28px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.03);
+            position: relative; /* Для позиционирования логотипа */
+        }
+
+        /* КАСТОМНЫЙ ЛОГОТИП СВЕРХУ СЛЕВА */
+        .logo-container {
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.1;
+        }
+
+        .logo-main {
+            color: #a855f7; /* Насыщенный фиолетовый цвет под стиль фото */
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            text-transform: lowercase; /* Фирменный строчный стиль текста */
+        }
+
+        .logo-sub {
+            color: #888892; /* Серый цвет для подписи */
+            font-size: 0.55rem;
+            font-weight: bold;
+            letter-spacing: 4px; /* Разряженный шрифт как на картинке */
+            text-transform: uppercase;
+            margin-top: 2px;
+            padding-left: 2px;
         }
 
         /* НЕОНОВЫЙ ДИСПЛЕЙ */
@@ -41,6 +71,7 @@
             font-size: 3.2rem;
             text-align: right;
             padding: 10px;
+            margin-top: 40px; /* Отступ сверху, чтобы не перекрывать логотип */
             margin-bottom: 25px;
             white-space: nowrap;
             overflow-x: auto;
@@ -55,7 +86,7 @@
             text-shadow: 0 0 15px rgba(255, 0, 127, 0.6);
         }
 
-        /* Убираем скроллбар дисплея */
+        /* Webkit скроллбар */
         .display::-webkit-scrollbar {
             height: 0px;
         }
@@ -67,7 +98,7 @@
             gap: 14px;
         }
 
-        /* 2. СУПЕР-МЕГА ПЛАВНЫЕ КНОПКИ */
+        /* СУПЕР-МЕГА ПЛАВНЫЕ КНОПКИ */
         .btn {
             height: 70px;
             border: none;
@@ -77,8 +108,6 @@
             cursor: pointer;
             position: relative;
             outline: none;
-            
-            /* Секрет масляной плавности: трансформация и тени */
             transition: 
                 transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), 
                 box-shadow 0.2s cubic-bezier(0.25, 1, 0.5, 1), 
@@ -86,18 +115,18 @@
                 border-color 0.2s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
-        /* ЭФФЕКТ НАВЕДЕНИЯ (ЛЕВИТАЦИЯ + НЕОН) */
+        /* ЭФФЕКТ НАВЕДЕНИЯ */
         .btn:hover {
-            transform: translateY(-6px) scale(1.03); /* Плавный подъем и микро-масштаб */
+            transform: translateY(-6px) scale(1.03);
         }
 
-        /* ЭФФЕКТ НАЖАТИЯ (ВДАВЛИВАНИЕ) */
+        /* ЭФФЕКТ НАЖАТИЯ */
         .btn:active {
-            transform: translateY(2px) scale(0.97); /* Быстрое проминание вниз */
+            transform: translateY(2px) scale(0.97);
             transition: transform 0.05s ease;
         }
 
-        /* Кнопки-цифры */
+        /* Стилизация категорий кнопок */
         .btn.num {
             background-color: #1e1e24;
             color: #ffffff;
@@ -109,7 +138,6 @@
             box-shadow: 0 8px 20px rgba(123, 44, 191, 0.4);
         }
 
-        /* Кнопки-операторы (+, -, *, /) */
         .btn.operator {
             background-color: #ff007f;
             color: #ffffff;
@@ -121,7 +149,6 @@
             box-shadow: 0 8px 20px rgba(255, 0, 127, 0.5);
         }
 
-        /* Вспомогательные кнопки (C, +/-, %) */
         .btn.utility {
             background-color: #2b2d42;
             color: #00f5d4;
@@ -133,7 +160,6 @@
             box-shadow: 0 8px 20px rgba(0, 245, 212, 0.4);
         }
 
-        /* Кнопка Равно (=) */
         .btn.equals {
             background-color: #00f5d4;
             color: #0b0b0e;
@@ -145,7 +171,6 @@
             box-shadow: 0 8px 25px rgba(0, 245, 212, 0.6);
         }
 
-        /* Кнопка Ноль занимает 2 колонки */
         .btn.zero {
             grid-column: span 2;
         }
@@ -154,6 +179,12 @@
 <body>
 
     <div class="calculator">
+        <!-- Блок фирменного логотипа -->
+        <div class="logo-container">
+            <div class="logo-main">скамейка</div>
+            <div class="logo-sub">калькулятор</div>
+        </div>
+
         <!-- Экран вывода -->
         <div class="display" id="display">0</div>
         
@@ -185,13 +216,11 @@
         </div>
     </div>
 
-    <!-- 3. ИНТЕЛЛЕКТУАЛЬНЫЙ ЛОГИЧЕСКИЙ СКРИПТ -->
     <script>
         const display = document.getElementById('display');
         let expression = '';
 
         function press(char) {
-            // Эффект вспышки матрицы
             if (char === '=' || char === 'C') {
                 display.classList.add('flash');
                 setTimeout(() => display.classList.remove('flash'), 100);
@@ -204,15 +233,12 @@
             else if (char === '=') {
                 try {
                     if (!expression) return;
-                    
-                    // Безопасное математическое вычисление строки
                     let result = Function('"use strict";return (' + expression + ')')();
                     
-                    // Красиво убираем .0 у целых чисел
                     if (Number.isInteger(result)) {
                         result = parseInt(result);
                     } else {
-                        result = parseFloat(result.toFixed(6)); // Ограничение дроби
+                        result = parseFloat(result.toFixed(6));
                     }
                     
                     if (result === Infinity || isNaN(result)) {
@@ -247,7 +273,6 @@
                 }
             } 
             else {
-                // Ограничиваем ввод до 12 символов, чтобы текст не ломал верстку
                 if (expression.length < 12) {
                     if (display.innerText === '0' && char !== '.') {
                         expression = char;
