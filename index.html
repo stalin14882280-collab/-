@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Smooth Calculator</title>
+    <style>
+        /* 1. БАЗОВЫЕ НАСТРОЙКИ СТИЛЯ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0b0b0e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* КОНТЕЙНЕР КАЛЬКУЛЯТОРА */
+        .calculator {
+            background-color: #0f0f14;
+            width: 380px;
+            padding: 25px;
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* НЕОНОВЫЙ ДИСПЛЕЙ */
+        .display {
+            width: 100%;
+            height: 90px;
+            color: #00f5d4;
+            font-size: 3.2rem;
+            text-align: right;
+            padding: 10px;
+            margin-bottom: 25px;
+            white-space: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            text-shadow: 0 0 15px rgba(0, 245, 212, 0.4);
+            transition: color 0.1s ease;
+        }
+
+        /* Перегрузка экрана при сбросе/равенстве */
+        .display.flash {
+            color: #ff007f;
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.6);
+        }
+
+        /* Убираем скроллбар дисплея */
+        .display::-webkit-scrollbar {
+            height: 0px;
+        }
+
+        /* СЕТКА КНОПОК */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        /* 2. СУПЕР-МЕГА ПЛАВНЫЕ КНОПКИ */
+        .btn {
+            height: 70px;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            
+            /* Секрет масляной плавности: трансформация и тени */
+            transition: 
+                transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), 
+                box-shadow 0.2s cubic-bezier(0.25, 1, 0.5, 1), 
+                background-color 0.2s cubic-bezier(0.25, 1, 0.5, 1),
+                border-color 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* ЭФФЕКТ НАВЕДЕНИЯ (ЛЕВИТАЦИЯ + НЕОН) */
+        .btn:hover {
+            transform: translateY(-6px) scale(1.03); /* Плавный подъем и микро-масштаб */
+        }
+
+        /* ЭФФЕКТ НАЖАТИЯ (ВДАВЛИВАНИЕ) */
+        .btn:active {
+            transform: translateY(2px) scale(0.97); /* Быстрое проминание вниз */
+            transition: transform 0.05s ease;
+        }
+
+        /* Кнопки-цифры */
+        .btn.num {
+            background-color: #1e1e24;
+            color: #ffffff;
+            border: 2px solid transparent;
+        }
+        .btn.num:hover {
+            background-color: #2a2a32;
+            border-color: #7b2cbf;
+            box-shadow: 0 8px 20px rgba(123, 44, 191, 0.4);
+        }
+
+        /* Кнопки-операторы (+, -, *, /) */
+        .btn.operator {
+            background-color: #ff007f;
+            color: #ffffff;
+            border: 2px solid transparent;
+        }
+        .btn.operator:hover {
+            background-color: #ff3399;
+            border-color: #ff007f;
+            box-shadow: 0 8px 20px rgba(255, 0, 127, 0.5);
+        }
+
+        /* Вспомогательные кнопки (C, +/-, %) */
+        .btn.utility {
+            background-color: #2b2d42;
+            color: #00f5d4;
+            border: 2px solid transparent;
+        }
+        .btn.utility:hover {
+            background-color: #3d405b;
+            border-color: #00f5d4;
+            box-shadow: 0 8px 20px rgba(0, 245, 212, 0.4);
+        }
+
+        /* Кнопка Равно (=) */
+        .btn.equals {
+            background-color: #00f5d4;
+            color: #0b0b0e;
+            border: 2px solid transparent;
+        }
+        .btn.equals:hover {
+            background-color: #1ff0d0;
+            border-color: #ffffff;
+            box-shadow: 0 8px 25px rgba(0, 245, 212, 0.6);
+        }
+
+        /* Кнопка Ноль занимает 2 колонки */
+        .btn.zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- Экран вывода -->
+        <div class="display" id="display">0</div>
+        
+        <!-- Сетка с кнопками -->
+        <div class="buttons-grid">
+            <button class="btn utility" onclick="press('C')">C</button>
+            <button class="btn utility" onclick="press('±')">±</button>
+            <button class="btn utility" onclick="press('%')">%</button>
+            <button class="btn operator" onclick="press('/')">/</button>
+
+            <button class="btn num" onclick="press('7')">7</button>
+            <button class="btn num" onclick="press('8')">8</button>
+            <button class="btn num" onclick="press('9')">9</button>
+            <button class="btn operator" onclick="press('*')">×</button>
+
+            <button class="btn num" onclick="press('4')">4</button>
+            <button class="btn num" onclick="press('5')">5</button>
+            <button class="btn num" onclick="press('6')">6</button>
+            <button class="btn operator" onclick="press('-')">-</button>
+
+            <button class="btn num" onclick="press('1')">1</button>
+            <button class="btn num" onclick="press('2')">2</button>
+            <button class="btn num" onclick="press('3')">3</button>
+            <button class="btn operator" onclick="press('+')">+</button>
+
+            <button class="btn num zero" onclick="press('0')">0</button>
+            <button class="btn num" onclick="press('.')">.</button>
+            <button class="btn equals" onclick="press('=')">=</button>
+        </div>
+    </div>
+
+    <!-- 3. ИНТЕЛЛЕКТУАЛЬНЫЙ ЛОГИЧЕСКИЙ СКРИПТ -->
+    <script>
+        const display = document.getElementById('display');
+        let expression = '';
+
+        function press(char) {
+            // Эффект вспышки матрицы
+            if (char === '=' || char === 'C') {
+                display.classList.add('flash');
+                setTimeout(() => display.classList.remove('flash'), 100);
+            }
+
+            if (char === 'C') {
+                expression = '';
+                display.innerText = '0';
+            } 
+            else if (char === '=') {
+                try {
+                    if (!expression) return;
+                    
+                    // Безопасное математическое вычисление строки
+                    let result = Function('"use strict";return (' + expression + ')')();
+                    
+                    // Красиво убираем .0 у целых чисел
+                    if (Number.isInteger(result)) {
+                        result = parseInt(result);
+                    } else {
+                        result = parseFloat(result.toFixed(6)); // Ограничение дроби
+                    }
+                    
+                    if (result === Infinity || isNaN(result)) {
+                        display.innerText = 'ERROR';
+                        expression = '';
+                    } else {
+                        display.innerText = result;
+                        expression = result.toString();
+                    }
+                } catch (e) {
+                    display.innerText = 'ERROR';
+                    expression = '';
+                }
+            } 
+            else if (char === '±') {
+                if (expression) {
+                    if (expression.startsWith('-')) {
+                        expression = expression.slice(1);
+                    } else {
+                        expression = '-' + expression;
+                    }
+                    display.innerText = expression;
+                }
+            } 
+            else if (char === '%') {
+                if (expression) {
+                    try {
+                        let result = parseFloat(expression) / 100;
+                        display.innerText = result;
+                        expression = result.toString();
+                    } catch (e) {}
+                }
+            } 
+            else {
+                // Ограничиваем ввод до 12 символов, чтобы текст не ломал верстку
+                if (expression.length < 12) {
+                    if (display.innerText === '0' && char !== '.') {
+                        expression = char;
+                    } else {
+                        expression += char;
+                    }
+                    display.innerText = expression;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
